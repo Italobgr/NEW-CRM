@@ -1,0 +1,52 @@
+<div class="app-dashboard">
+  <!-- Barra Lateral (Sidebar) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">CRM Lite</span>
+    </div>
+    
+    <nav class="nav-menu">
+      <a routerLink="/clientes" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Clientes</span>
+      </a>
+      <a class="nav-item disabled">
+        <span class="nav-icon">📊</span>
+        <span class="nav-text">Dashboard <small class="badge-soon">Breve</small></span>
+      </a>
+      <a class="nav-item disabled">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-text">Ajustes <small class="badge-soon">Breve</small></span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar">AD</div>
+        <div class="user-info">
+          <span class="user-name">Administrador</span>
+          <span class="user-role">Modo Aprendizado</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Área de Conteúdo Principal -->
+  <main class="main-content">
+    <!-- Topbar Simplificada -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="system-badge">Angular 18 Active</span>
+      </div>
+      <div class="topbar-right">
+        <span class="learning-info">💡 Dica: Experimente pesquisar clientes em tempo real</span>
+      </div>
+    </header>
+
+    <!-- Renderização das Rotas (Onde o ClienteListComponent será exibido) -->
+    <div class="content-body">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

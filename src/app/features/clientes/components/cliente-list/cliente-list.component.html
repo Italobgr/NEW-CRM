@@ -1,0 +1,209 @@
+<div class="crm-container">
+  <!-- Cabeçalho Principal -->
+  <header class="crm-header">
+    <div class="header-text">
+      <h1>Clientes & Leads</h1>
+      <p>Gerencie seu funil de vendas, faturamento e interações em tempo real com Angular Signals.</p>
+    </div>
+    
+    <!-- Botão de Ação Rápida -->
+    <app-custom-button variant="primary" (btnClick)="toggleFormulario()">
+      {{ exibirFormularioRapido() ? 'Fechar Cadastro' : '+ Novo Cliente' }}
+    </app-custom-button>
+  </header>
+
+  <!-- Métricas Rápidas (Alimentadas por Signals Reativos) -->
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon faturamento">💰</div>
+      <div class="metric-info">
+        <span class="metric-label">Pipeline (Ganhos & Propostas)</span>
+        <h3 class="metric-value">{{ clienteService.faturamentoTotal() | currency:'BRL':'symbol':'1.0-0' }}</h3>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon total">👥</div>
+      <div class="metric-info">
+        <span class="metric-label">Total de Clientes</span>
+        <h3 class="metric-value">{{ clienteService.clientes().length }} ativos</h3>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon filtrados">🔍</div>
+      <div class="metric-info">
+        <span class="metric-label">Filtrados na Visualização</span>
+        <h3 class="metric-value">{{ totalClientesFiltrados() }} exibidos</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulário de Cadastro Rápido (Exibição Condicional via Signal) -->
+  @if (exibirFormularioRapido()) {
+    <div class="form-card-container">
+      <form (submit)="salvarNovoCliente($event)" class="form-card">
+        <h3>Novo Cliente</h3>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nome">Nome Completo *</label>
+            <input type="text" id="nome" name="nome" [(ngModel)]="novoNome" placeholder="Ex: Maria Medeiros" required />
+          </div>
+          
+          <div class="form-group">
+            <label for="email">E-mail Corporativo *</label>
+            <input type="email" id="email" name="email" [(ngModel)]="novoEmail" placeholder="Ex: maria@empresa.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="empresa">Empresa</label>
+            <input type="text" id="empresa" name="empresa" [(ngModel)]="novoEmpresa" placeholder="Ex: Acnme Tech" />
+          </div>
+
+          <div class="form-group">
+            <label for="faturamento">Valor Estimado (Faturamento)</label>
+            <input type="number" id="faturamento" name="faturamento" [(ngModel)]="novoFaturamento" placeholder="Ex: 50000" />
+          </div>
+
+          <div class="form-group">
+            <label for="status">Etapa do Funil</label>
+            <select id="status" name="status" [(ngModel)]="novoStatus">
+              <option value="Novo">Novo</option>
+              <option value="Em Contato">Em Contato</option>
+              <option value="Proposta Enviada">Proposta Enviada</option>
+              <option value="Ganho">Ganho</option>
+              <option value="Perdido">Perdido</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <app-custom-button variant="secondary" (btnClick)="toggleFormulario()">Cancelar</app-custom-button>
+          <app-custom-button type="submit" variant="primary">Salvar Cliente</app-custom-button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Controles da Lista (Busca e Abas de Filtro) -->
+  <section class="list-controls">
+    <!-- Barra de Pesquisa Reativa (Conectada ao Signal filtroPesquisa) -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        [ngModel]="filtroPesquisa()" 
+        (ngModelChange)="aoDigitarPesquisa($event)" 
+        placeholder="Pesquise por nome, empresa ou e-mail..."
+      />
+      @if (filtroPesquisa()) {
+        <span class="clear-search" (click)="aoDigitarPesquisa('')">✕</span>
+      }
+    </div>
+
+    <!-- Abas de Filtro de Status -->
+    <div class="filter-tabs">
+      <button 
+        [class.active]="statusSelecionado() === 'Todos'" 
+        (click)="filtrarPorStatus('Todos')">
+        Todos
+      </button>
+      <button 
+        [class.active]="statusSelecionado() === 'Novo'" 
+        (click)="filtrarPorStatus('Novo')">
+        Novos
+      </button>
+      <button 
+        [class.active]="statusSelecionado() === 'Em Contato'" 
+        (click)="filtrarPorStatus('Em Contato')">
+        Em Contato
+      </button>
+      <button 
+        [class.active]="statusSelecionado() === 'Proposta Enviada'" 
+        (click)="filtrarPorStatus('Proposta Enviada')">
+        Propostas
+      </button>
+      <button 
+        [class.active]="statusSelecionado() === 'Ganho'" 
+        (click)="filtrarPorStatus('Ganho')">
+        Ganhos
+      </button>
+      <button 
+        [class.active]="statusSelecionado() === 'Perdido'" 
+        (click)="filtrarPorStatus('Perdido')">
+        Perdidos
+      </button>
+    </div>
+  </section>
+
+  <!-- Feed de Clientes -->
+  <div class="list-wrapper">
+    <!-- Estado de Carregamento (Simulado com RxJS) -->
+    @if (clienteService.loading()) {
+      <div class="loading-state">
+        <div class="skeleton-loader">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="skeleton-item">
+              <div class="skeleton-avatar"></div>
+              <div class="skeleton-lines">
+                <div class="line short"></div>
+                <div class="line long"></div>
+              </div>
+            </div>
+          }
+        </div>
+        <p>Buscando da API simulada...</p>
+      </div>
+    } @else {
+      <!-- Lista Vazia -->
+      @if (clientesFiltrados().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📁</div>
+          <h3>Nenhum cliente encontrado</h3>
+          <p>Tente alterar o filtro de busca ou cadastrar um novo cliente no botão acima.</p>
+        </div>
+      }
+
+      <!-- Tabela/Grid de Cards de Clientes -->
+      @if (clientesFiltrados().length > 0) {
+        <div class="client-grid">
+          @for (cliente of clientesFiltrados(); track cliente.id) {
+            <article class="client-card">
+              <div class="card-header">
+                <img [src]="cliente.avatarUrl" alt="{{ cliente.name }}" class="client-avatar" />
+                <div class="client-title">
+                  <h4>{{ cliente.name }}</h4>
+                  <span class="client-company">{{ cliente.company }}</span>
+                </div>
+                <button class="delete-btn" (click)="excluirCliente(cliente.id)" title="Remover cliente">🗑️</button>
+              </div>
+
+              <div class="card-body">
+                <div class="info-row">
+                  <span class="info-label">E-mail:</span>
+                  <span class="info-value" title="{{ cliente.email }}">{{ cliente.email }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Telefone:</span>
+                  <span class="info-value">{{ cliente.phone || 'Não informado' }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Faturamento:</span>
+                  <span class="info-value revenue">{{ cliente.revenue | currency:'BRL':'symbol':'1.0-0' }}</span>
+                </div>
+              </div>
+
+              <div class="card-footer">
+                <span [ngClass]="['status-badge', obterClasseStatus(cliente.status)]">
+                  {{ cliente.status }}
+                </span>
+                <span class="created-date">{{ cliente.createdAt | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
